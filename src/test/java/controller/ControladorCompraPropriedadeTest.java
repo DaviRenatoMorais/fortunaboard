@@ -102,9 +102,16 @@ class ControladorCompraPropriedadeTest {
                         executor
                 );
 
+        ServicoCompraPropriedade servicoCompraPropriedade =
+                new ServicoCompraPropriedade();
+
         ControladorPartida controlador = new ControladorPartida(
                 servicoMovimentacao,
-                new ServicoCompraPropriedade()
+                servicoCompraPropriedade,
+                new ServicoResolucaoDivida(),
+                new ServicoNegociacao(),
+                new ServicoFalencia(),
+                new ServicoResumoPartida()
         );
 
         return new Cenario(

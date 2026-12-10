@@ -7,6 +7,8 @@ import br.com.fortunaboard.model.Partida;
 import br.com.fortunaboard.model.Propriedade;
 import br.com.fortunaboard.model.ResultadoMovimentacao;
 import br.com.fortunaboard.model.enums.EstadoPartida;
+import br.com.fortunaboard.model.ResumoPartida;
+import br.com.fortunaboard.service.ServicoResumoPartida;
 import br.com.fortunaboard.service.*;
 import br.com.fortunaboard.strategy.ResultadoAcaoCasa;
 
@@ -27,78 +29,10 @@ public class ControladorPartida {
     private final ServicoResolucaoDivida servicoResolucaoDivida;
     private final ServicoNegociacao servicoNegociacao;
     private final ServicoFalencia servicoFalencia;
+    private final ServicoResumoPartida servicoResumoPartida;
 
     /**
-     * Construtor simplificado.
-     *
-     * Recebe o serviço de movimentação e instancia
-     * automaticamente os demais serviços.
-     */
-    public ControladorPartida(
-            ServicoMovimentacao servicoMovimentacao
-    ) {
-        this(
-                servicoMovimentacao,
-                new ServicoCompraPropriedade(),
-                new ServicoResolucaoDivida(),
-                new ServicoNegociacao(),
-                new ServicoFalencia()
-        );
-    }
-
-
-    // Mantém compatibilidade com o construtor que recebe dois serviços.
-    public ControladorPartida(
-            ServicoMovimentacao servicoMovimentacao,
-            ServicoCompraPropriedade servicoCompraPropriedade
-    ) {
-        this(
-                servicoMovimentacao,
-                servicoCompraPropriedade,
-                new ServicoResolucaoDivida(),
-                new ServicoNegociacao(),
-                new ServicoFalencia()
-        );
-    }
-
-    // Mantém compatibilidade com o construtor que recebe três serviços.
-    public ControladorPartida(
-            ServicoMovimentacao servicoMovimentacao,
-            ServicoCompraPropriedade servicoCompraPropriedade,
-            ServicoResolucaoDivida servicoResolucaoDivida
-    ) {
-        this(
-                servicoMovimentacao,
-                servicoCompraPropriedade,
-                servicoResolucaoDivida,
-                new ServicoNegociacao(),
-                new ServicoFalencia()
-        );
-    }
-
-    /**
-     * Construtor intermediário.
-     *
-     * Permite injetar os quatro serviços principais
-     * e instancia automaticamente o serviço de falência.
-     */
-    public ControladorPartida(
-            ServicoMovimentacao servicoMovimentacao,
-            ServicoCompraPropriedade servicoCompraPropriedade,
-            ServicoResolucaoDivida servicoResolucaoDivida,
-            ServicoNegociacao servicoNegociacao
-    ) {
-        this(
-                servicoMovimentacao,
-                servicoCompraPropriedade,
-                servicoResolucaoDivida,
-                servicoNegociacao,
-                new ServicoFalencia()
-        );
-    }
-
-    /**
-     * Construtor completo.
+     * Construtor principal.
      *
      * Recebe e valida todos os serviços necessários
      * para coordenar as operações da partida.
@@ -108,7 +42,8 @@ public class ControladorPartida {
             ServicoCompraPropriedade servicoCompraPropriedade,
             ServicoResolucaoDivida servicoResolucaoDivida,
             ServicoNegociacao servicoNegociacao,
-            ServicoFalencia servicoFalencia
+            ServicoFalencia servicoFalencia,
+            ServicoResumoPartida servicoResumoPartida
     ) {
         this.servicoMovimentacao = Objects.requireNonNull(
                 servicoMovimentacao,
@@ -133,6 +68,11 @@ public class ControladorPartida {
         this.servicoFalencia = Objects.requireNonNull(
                 servicoFalencia,
                 "O serviço de falência não pode ser nulo."
+        );
+
+        this.servicoResumoPartida = Objects.requireNonNull(
+                servicoResumoPartida,
+                "O serviço de resumo não pode ser nulo."
         );
     }
 
@@ -312,5 +252,9 @@ public class ControladorPartida {
         Objects.requireNonNull(partida, "A partida não pode ser nula.");
 
         partida.avancarTurno();
+    }
+
+    public ResumoPartida gerarResumoFinal(Partida partida) {
+        return servicoResumoPartida.gerarResumo(partida);
     }
 }

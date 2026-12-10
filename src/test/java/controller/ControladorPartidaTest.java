@@ -2,6 +2,7 @@ package controller;
 
 import br.com.fortunaboard.controller.ControladorPartida;
 import br.com.fortunaboard.model.*;
+import br.com.fortunaboard.model.enums.EstadoPartida;
 import br.com.fortunaboard.model.enums.TipoCasa;
 import br.com.fortunaboard.model.enums.TipoDivida;
 import br.com.fortunaboard.service.*;
@@ -86,7 +87,14 @@ class ControladorPartidaTest {
                         criarExecutor()
                 );
 
-        return new ControladorPartida(servicoMovimentacao);
+        return new ControladorPartida(
+                servicoMovimentacao,
+                new ServicoCompraPropriedade(),
+                new ServicoResolucaoDivida(),
+                new ServicoNegociacao(),
+                new ServicoFalencia(),
+                new ServicoResumoPartida()
+        );
     }
 
     @Test
@@ -320,4 +328,17 @@ class ControladorPartidaTest {
         assertEquals(new BigDecimal("2000"), credor.getSaldo());
     }
 
+    @Test
+    void deveGerarResumoFinalDaPartida() {
+        Partida partida = criarPartida(); // Use o helper de criação de partida já existente.
+        partida.iniciarPartida();
+        partida.encerrarPartida();
+
+        ControladorPartida controlador = criarControlador();
+
+        ResumoPartida resumo = controlador.gerarResumoFinal(partida);
+
+        assertEquals(EstadoPartida.ENCERRADA, resumo.estado());
+        assertEquals(2, resumo.jogadores().size());
+    }
 }
