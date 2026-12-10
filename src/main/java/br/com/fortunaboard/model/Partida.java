@@ -7,22 +7,18 @@ import java.util.Collections;
 import java.util.List;
 import java.util.Objects;
 
-/* A classe Partida controla a ordem dos turnos, mas não movimenta peças, não cobra aluguéis
- e não realiza compras. Essas operações serão coordenadas por serviços e comportamentos específicos.
-
-- GRASP Controller: Partida coordena as operações gerais do jogo.
-- GRASP High Cohesion: concentra as responsabilidades relacionadas ao ciclo da partida.
-- SOLID SRP: não ficará responsável pelas regras financeiras ou pela execução dos efeitos das casas.
-- SOLID DIP: utilização de abstrações para desacoplar a coordenação dos comportamentos concretos.
- */
-
 /**
  * Representa e controla uma partida do FortunaBoard.
+ *
+ * GRASP Controller: coordena o ciclo da partida.
+ * GRASP High Cohesion: concentra as regras de turnos.
+ * SOLID SRP: não executa operações financeiras nem efeitos das casas.
  */
 public class Partida {
 
     private final Tabuleiro tabuleiro;
     private final List<Jogador> jogadores;
+    private final List<Jogador> ultimosTurnosPulados;
 
     private EstadoPartida estado;
     private int indiceJogadorAtual;
@@ -58,13 +54,11 @@ public class Partida {
                 new ArrayList<>(jogadores)
         );
 
+        this.ultimosTurnosPulados = new ArrayList<>();
         this.estado = EstadoPartida.AGUARDANDO_JOGADORES;
         this.indiceJogadorAtual = 0;
     }
 
-    /**
-     * Inicia a partida.
-     */
     public void iniciarPartida() {
         if (estado != EstadoPartida.AGUARDANDO_JOGADORES) {
             throw new IllegalStateException(
@@ -86,9 +80,6 @@ public class Partida {
         indiceJogadorAtual = encontrarProximoJogador(0);
     }
 
-    /**
-     * Retorna o jogador responsável pelo turno atual.
-     */
     public Jogador getJogadorAtual() {
         verificarPartidaEmAndamento();
         return jogadores.get(indiceJogadorAtual);
@@ -96,6 +87,7 @@ public class Partida {
 
     /**
      * Avança para o próximo jogador não falido.
+     * Jogadores presos perdem o turno e são liberados automaticamente.
      */
     public void avancarTurno() {
         verificarPartidaEmAndamento();
@@ -109,14 +101,32 @@ public class Partida {
             return;
         }
 
-        int proximaPosicao = (indiceJogadorAtual + 1) % jogadores.size();
+        ultimosTurnosPulados.clear();
 
+        int proximaPosicao = (indiceJogadorAtual + 1) % jogadores.size();
         indiceJogadorAtual = encontrarProximoJogador(proximaPosicao);
+
+        /*
+         * Cada jogador preso perde uma vez seu próximo turno.
+         * O limite evita um ciclo infinito caso vários jogadores
+         * estejam presos simultaneamente.
+         */
+        for (int i = 0; i < jogadores.size(); i++) {
+
+            Jogador proximoJogador = jogadores.get(indiceJogadorAtual);
+
+            if (!proximoJogador.isPreso()) {
+                break;
+            }
+
+            ultimosTurnosPulados.add(proximoJogador);
+            proximoJogador.cumprirTurnoDePrisao();
+
+            proximaPosicao = (indiceJogadorAtual + 1) % jogadores.size();
+            indiceJogadorAtual = encontrarProximoJogador(proximaPosicao);
+        }
     }
 
-    /**
-     * Localiza o próximo jogador que não esteja falido.
-     */
     private int encontrarProximoJogador(int indiceInicial) {
         for (int i = 0; i < jogadores.size(); i++) {
             int indice = (indiceInicial + i) % jogadores.size();
@@ -131,17 +141,11 @@ public class Partida {
         );
     }
 
-    /**
-     * Encerra manualmente a partida.
-     */
     public void encerrarPartida() {
         verificarPartidaEmAndamento();
         estado = EstadoPartida.ENCERRADA;
     }
 
-    /**
-     * Retorna o vencedor caso exista apenas um jogador não falido.
-     */
     public Jogador getVencedor() {
         if (estado != EstadoPartida.ENCERRADA) {
             return null;
@@ -174,5 +178,12 @@ public class Partida {
 
     public EstadoPartida getEstado() {
         return estado;
+    }
+
+    /**
+     * Jogadores que tiveram o turno pulado na última mudança de turno.
+     */
+    public List<Jogador> getUltimosTurnosPulados() {
+        return List.copyOf(ultimosTurnosPulados);
     }
 }
