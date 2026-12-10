@@ -271,14 +271,6 @@ public class TelaPartida extends JFrame {
         try {
             controlador.finalizarTurno(partida);
 
-            for (Jogador jogador : partida.getUltimosTurnosPulados()) {
-                areaInformacoes.append(
-                        "\n" + jogador.getNome()
-                                + " perdeu este turno por estar preso."
-                                + " Agora está liberado e poderá jogar na próxima vez.\n"
-                );
-            }
-
             movimentacaoRealizada = false;
             ultimaMovimentacao = null;
 
@@ -289,11 +281,18 @@ public class TelaPartida extends JFrame {
 
             atualizarTela();
 
+            for (Jogador jogador : partida.getUltimosTurnosPulados()) {
+                areaInformacoes.append(
+                        "\n" + jogador.getNome()
+                                + " perdeu este turno por estar preso."
+                                + " Agora está liberado e poderá jogar na próxima vez.\n"
+                );
+            }
+
         } catch (RuntimeException ex) {
             JOptionPane.showMessageDialog(
                     this,
-                    "Não foi possível finalizar o turno:\n"
-                            + ex.getMessage(),
+                    "Não foi possível finalizar o turno:\n" + ex.getMessage(),
                     "Erro",
                     JOptionPane.ERROR_MESSAGE
             );
