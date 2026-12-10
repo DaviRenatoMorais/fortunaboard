@@ -9,9 +9,7 @@ import br.com.fortunaboard.model.RegistroDividas;
 import br.com.fortunaboard.model.Tabuleiro;
 import br.com.fortunaboard.model.enums.TipoCasa;
 import br.com.fortunaboard.model.enums.TipoDivida;
-import br.com.fortunaboard.service.ExecutorAcaoCasa;
-import br.com.fortunaboard.service.LancadorDados;
-import br.com.fortunaboard.service.ServicoMovimentacao;
+import br.com.fortunaboard.service.*;
 
 import org.junit.jupiter.api.Test;
 
@@ -58,7 +56,14 @@ class ControladorDividasTest {
                 registro
         );
 
-        return new ControladorPartida(servicoMovimentacao);
+        return new ControladorPartida(
+                servicoMovimentacao,
+                new ServicoCompraPropriedade(),
+                new ServicoResolucaoDivida(),
+                new ServicoNegociacao(),
+                new ServicoFalencia(),
+                new ServicoResumoPartida()
+        );
     }
 
     @Test
