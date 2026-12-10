@@ -1,16 +1,11 @@
-
 package br.com.fortunaboard.model;
 
 import java.math.BigDecimal;
 import java.util.Objects;
 
-/* GRASP Information Expert e o SOLID SRP:
-O próprio Jogador controla seu saldo e sua posição, além de não permitir
-que outras classes alterem diretamente seus atributos.
-*/
-
-/**
- * Representa um participante do jogo.
+/*
+ * GRASP Information Expert e SOLID SRP:
+ * O próprio Jogador controla seu saldo, sua posição e seu estado no jogo.
  */
 public class Jogador {
 
@@ -20,6 +15,8 @@ public class Jogador {
     private BigDecimal saldo;
     private int posicao;
     private boolean falido;
+    private boolean preso;
+    private int turnosDePrisao;
 
     public Jogador(String nome, String personagem, BigDecimal saldoInicial) {
         this.nome = Objects.requireNonNull(nome);
@@ -38,6 +35,8 @@ public class Jogador {
         this.saldo = saldoInicial;
         this.posicao = 0;
         this.falido = false;
+        this.preso = false;
+        this.turnosDePrisao = 0;
     }
 
     public void creditar(BigDecimal valor) {
@@ -79,6 +78,31 @@ public class Jogador {
         return voltasCompletadas;
     }
 
+    /**
+     * Coloca o jogador na prisão, fazendo-o perder seu próximo turno.
+     */
+    public void prender() {
+        if (!preso) {
+            preso = true;
+            turnosDePrisao = 1;
+        }
+    }
+
+    /**
+     * Cumpre o turno de prisão e libera o jogador.
+     */
+    public void cumprirTurnoDePrisao() {
+        if (!preso || turnosDePrisao <= 0) {
+            return;
+        }
+
+        turnosDePrisao--;
+
+        if (turnosDePrisao == 0) {
+            preso = false;
+        }
+    }
+
     public void marcarComoFalido() {
         falido = true;
     }
@@ -101,5 +125,13 @@ public class Jogador {
 
     public boolean isFalido() {
         return falido;
+    }
+
+    public boolean isPreso() {
+        return preso;
+    }
+
+    public int getTurnosDePrisao() {
+        return turnosDePrisao;
     }
 }

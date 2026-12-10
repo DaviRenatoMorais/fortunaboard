@@ -1,4 +1,3 @@
-
 package br.com.fortunaboard.service;
 
 import br.com.fortunaboard.model.Casa;

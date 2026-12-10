@@ -1,6 +1,10 @@
-
 plugins {
     java
+    application
+}
+
+application {
+    mainClass.set("br.com.fortunaboard.FortunaBoardApplication")
 }
 
 group = "br.com.fortunaboard"
